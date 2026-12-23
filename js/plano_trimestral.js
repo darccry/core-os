@@ -1,4 +1,4 @@
-// Plano Trimestral (12 semanas) + Questionario Interativo
+// Plano Trimestral (12 semanas) + Analisador Automatico de Restricoes
 (function () {
   var GOAL_LABELS = {
     hypertrophy: 'Hipertrofia',
@@ -40,6 +40,115 @@
       { day: 'Treino E', focus: 'Bracos e Posteriores', exs: ['Rosca barra W', 'Rosca martelo', 'Triceps frances', 'Triceps pulley', 'Stiff halteres'] }
     ]
   };
+
+  // Regras locais de substituicao automatica
+  var RESTRICTION_RULES = [
+    {
+      triggers: ['joelho', 'patela', 'menisco'],
+      label: 'Protecao de joelho',
+      swaps: {
+        'Agachamento livre': 'Leg press 45 (amplitude confortavel)',
+        'Afundo / Bulgaro': 'Elevacao pelvica (Hip Thrust)',
+        'Cadeira extensora': 'Isometria de quadriceps / Cadeira extensora curta'
+      }
+    },
+    {
+      triggers: ['lombar', 'coluna', 'costas baixa', 'hernia'],
+      label: 'Protecao lombar',
+      swaps: {
+        'Agachamento livre': 'Leg press 45 (lombar apoiada)',
+        'Remada curvada': 'Remada apoiada no banco ou maquina',
+        'Levantamento terra romeno': 'Mesa flexora',
+        'Stiff halteres': 'Cadeira flexora'
+      }
+    },
+    {
+      triggers: ['ombro', 'manguito', 'escapula'],
+      label: 'Protecao de ombro',
+      swaps: {
+        'Supino reto barra': 'Supino neutro com halteres',
+        'Desenvolvimento barra': 'Desenvolvimento com halteres (pegada neutra)',
+        'Triceps testa': 'Triceps corda na polia'
+      }
+    },
+    {
+      triggers: ['sem agachamento', 'evitar agachamento'],
+      label: 'Sem agachamento livre',
+      swaps: {
+        'Agachamento livre': 'Leg press 45 ou Hack machine'
+      }
+    },
+    {
+      triggers: ['sem barra', 'so halteres', 'apenas halteres'],
+      label: 'Preferencia por halteres',
+      swaps: {
+        'Supino reto barra': 'Supino reto com halteres',
+        'Desenvolvimento barra': 'Desenvolvimento com halteres',
+        'Rosca barra W': 'Rosca alternada com halteres',
+        'Remada curvada': 'Remada serrote com halteres'
+      }
+    },
+    {
+      triggers: ['sem polia', 'sem cabo'],
+      label: 'Sem polia/cabo',
+      swaps: {
+        'Crucifixo polia': 'Crucifixo com halteres',
+        'Remada baixa polia': 'Remada serrote com halteres',
+        'Elevacao lateral polia': 'Elevacao lateral com halteres',
+        'Triceps corda': 'Triceps frances com halteres',
+        'Triceps pulley': 'Triceps coice com halteres',
+        'Pulldown corda': 'Pullover com halteres',
+        'Face pull': 'Crucifixo inverso com halteres'
+      }
+    },
+    {
+      triggers: ['sem leg press', 'sem maquina'],
+      label: 'Substituir maquinas',
+      swaps: {
+        'Leg press': 'Agachamento goblet com halter',
+        'Mesa flexora': 'Stiff com halteres',
+        'Cadeira flexora': 'Levantamento terra romeno',
+        'Cadeira extensora': 'Afundo com halteres',
+        'Peck deck': 'Crucifixo com halteres'
+      }
+    }
+  ];
+
+  function normalizeText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function applyRestrictions(baseSplits, notes) {
+    var norm = normalizeText(notes);
+    var splits = JSON.parse(JSON.stringify(baseSplits));
+    var applied = [];
+
+    if (!norm) return { splits: splits, applied: applied };
+
+    RESTRICTION_RULES.forEach(function (rule) {
+      var matched = rule.triggers.some(function (t) { return norm.indexOf(t) !== -1; });
+      if (!matched) return;
+
+      var count = 0;
+      splits.forEach(function (sp) {
+        sp.exs = sp.exs.map(function (ex) {
+          if (rule.swaps[ex]) {
+            count++;
+            return rule.swaps[ex];
+          }
+          return ex;
+        });
+      });
+      if (count > 0) {
+        applied.push(rule.label + ' (' + count + ' troca' + (count > 1 ? 's' : '') + ')');
+      }
+    });
+
+    return { splits: splits, applied: applied };
+  }
 
   function ensureQuarterlyState() {
     if (!appState.workoutSystem) appState.workoutSystem = {};
@@ -99,21 +208,26 @@
     var days = (document.getElementById('qp-days') || {}).value || '4';
     var notes = ((document.getElementById('qp-notes') || {}).value || '').trim();
 
+    var adapted = applyRestrictions(SPLIT_TEMPLATES[days] || SPLIT_TEMPLATES['4'], notes);
+
     var ws = ensureQuarterlyState();
     ws.quarterlyPlan = {
       level: level,
       goal: goal,
       days: days,
       notes: notes,
+      appliedRules: adapted.applied,
       currentWeek: 1,
       startDate: typeof getLocalISO === 'function' ? getLocalISO() : new Date().toISOString().slice(0, 10),
-      splits: SPLIT_TEMPLATES[days] || SPLIT_TEMPLATES['4'],
+      splits: adapted.splits,
       phases: buildPhases(goal)
     };
     ws._showWizard = false;
     saveState();
     renderQuarterlyPanel();
-    if (typeof showToast === 'function') showToast('Plano trimestral gerado!');
+    if (typeof showToast === 'function') {
+      showToast(adapted.applied.length ? 'Plano gerado com ' + adapted.applied.length + ' ajuste(s) automatico(s)!' : 'Plano trimestral gerado!');
+    }
   };
 
   function injectQuarterlyCard() {
@@ -141,7 +255,7 @@
         '<div class="flex items-center justify-between gap-2">' +
           '<div>' +
             '<h3 class="font-hud text-base font-semibold text-white">Configurar Plano Trimestral (12 Semanas)</h3>' +
-            '<p class="text-xs text-slate-400">Responda abaixo para gerar sua divisao de academia e acompanhar carga, reps e medidas.</p>' +
+            '<p class="text-xs text-slate-400">Responda abaixo para gerar sua divisao de academia e adaptar exercicios automaticamente.</p>' +
           '</div>' +
           (plan ? '<button type="button" onclick="toggleQuarterlyWizard(false)" class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300">Cancelar</button>' : '') +
         '</div>' +
@@ -172,8 +286,8 @@
             '</select>' +
           '</label>' +
           '<label class="space-y-1 text-xs text-slate-300 md:col-span-2">' +
-            '<span class="font-monoHud text-[10px] uppercase text-cyan-300">Restricoes ou preferencias (opcional)</span>' +
-            '<input id="qp-notes" type="text" value="' + esc(plan && plan.notes ? plan.notes : '') + '" placeholder="Ex.: foco em superiores, 50 min max..." class="hud-input w-full rounded-xl px-3 py-2 text-xs" />' +
+            '<span class="font-monoHud text-[10px] uppercase text-cyan-300">Restricoes ou preferencias (analise automatica)</span>' +
+            '<input id="qp-notes" type="text" value="' + esc(plan && plan.notes ? plan.notes : '') + '" placeholder="Ex.: joelho, lombar, ombro, sem barra, sem agachamento, sem polia..." class="hud-input w-full rounded-xl px-3 py-2 text-xs" />' +
           '</label>' +
           '<div class="flex items-end">' +
             '<button type="submit" class="btn-neon w-full rounded-xl px-4 py-2 text-xs font-semibold">Gerar Plano Trimestral</button>' +
@@ -202,6 +316,10 @@
         '<ul class="text-[11px] text-slate-200 space-y-0.5 list-disc pl-4">' + lis + '</ul>' +
       '</div>';
     }).join('');
+
+    var appliedHtml = (plan.appliedRules && plan.appliedRules.length)
+      ? '<span class="block mt-1 text-emerald-300">Ajustes aplicados: ' + esc(plan.appliedRules.join(' | ')) + '</span>'
+      : '';
 
     card.innerHTML =
       '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">' +
@@ -236,6 +354,7 @@
       '<div class="p-3 rounded-xl bg-[#030712]/55 border border-slate-800 text-xs text-slate-300">' +
         '<strong class="text-cyan-200">' + curPhase.name + ' (Sem ' + curPhase.weeks + '):</strong> ' + curPhase.desc +
         (plan.notes ? '<span class="block mt-1 text-slate-400">Observacoes: ' + esc(plan.notes) + '</span>' : '') +
+        appliedHtml +
       '</div>' +
       '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">' + splitsHtml + '</div>';
   };
