@@ -1457,3 +1457,169 @@ renderMeasurements = function() {
 
 
 
+
+
+// ===== MOTOR DE TREINOS CORINGAS (MELHOR DE CADA ABORDAGEM) =====
+const WILDCARD_DB = {
+  Peito: [
+    { name: 'Supino reto com barra', eq: 'Barra', level: 'Intermediário', alt: 'Halteres / Máquina' },
+    { name: 'Supino inclinado com halteres', eq: 'Halteres', level: 'Iniciante', alt: 'Smith / Barra' },
+    { name: 'Crucifixo na polia (Crossover)', eq: 'Polia', level: 'Iniciante', alt: 'Peck Deck / Halteres' },
+    { name: 'Flexão de braço (padrão ou declinada)', eq: 'Peso do corpo', level: 'Iniciante', alt: 'Sem equipamento' }
+  ],
+  Costas: [
+    { name: 'Puxada frontal aberta', eq: 'Polia', level: 'Iniciante', alt: 'Barra fixa' },
+    { name: 'Remada curvada com barra', eq: 'Barra', level: 'Intermediário', alt: 'Remada serrote' },
+    { name: 'Remada baixa na polia', eq: 'Polia', level: 'Iniciante', alt: 'Remada máquina' },
+    { name: 'Remada invertida (Australian Pull-up)', eq: 'Peso do corpo', level: 'Iniciante', alt: 'Sem equipamento' }
+  ],
+  Pernas: [
+    { name: 'Agachamento livre com barra', eq: 'Barra', level: 'Intermediário', alt: 'Leg Press / Hack' },
+    { name: 'Afundo / Búlgaro com halteres', eq: 'Halteres', level: 'Intermediário', alt: 'Sem peso' },
+    { name: 'Mesa flexora / Cadeira flexora', eq: 'Máquina', level: 'Iniciante', alt: 'Stiff com halteres' },
+    { name: 'Agachamento livre + Ponte glútea', eq: 'Peso do corpo', level: 'Iniciante', alt: 'Sem equipamento' }
+  ],
+  Ombros: [
+    { name: 'Desenvolvimento com halteres', eq: 'Halteres', level: 'Iniciante', alt: 'Barra / Máquina' },
+    { name: 'Elevação lateral na polia', eq: 'Polia', level: 'Iniciante', alt: 'Halteres' },
+    { name: 'Face pull na polia', eq: 'Polia', level: 'Iniciante', alt: 'Crucifixo inverso' },
+    { name: 'Flexão Pike (ombros)', eq: 'Peso do corpo', level: 'Intermediário', alt: 'Sem equipamento' }
+  ],
+  Braços: [
+    { name: 'Rosca direta com barra W', eq: 'Barra', level: 'Iniciante', alt: 'Halteres / Polia' },
+    { name: 'Rosca martelo com halteres', eq: 'Halteres', level: 'Iniciante', alt: 'Corda na polia' },
+    { name: 'Tríceps corda na polia', eq: 'Polia', level: 'Iniciante', alt: 'Testa com halteres' },
+    { name: 'Mergulho no banco', eq: 'Peso do corpo', level: 'Iniciante', alt: 'Sem equipamento' }
+  ]
+};
+
+const WILDCARD_MODES = {
+  rapido: {
+    title: 'Treino Rápido (30 min)',
+    badge: 'text-amber-300 border-amber-400/40 bg-amber-500/15',
+    desc: '2 compostos + 1 isolador. Foque em 3 séries de 8–12 reps com 60s de descanso.',
+    plan: [
+      'Peito/Costas: Supino inclinado (halteres) + Remada serrote — 3x10',
+      'Pernas: Agachamento búlgaro ou Leg Press — 3x10',
+      'Ombros/Braços: Elevação lateral + Tríceps corda (bi-set) — 2x12'
+    ]
+  },
+  casa: {
+    title: 'Em Casa (Peso do Corpo)',
+    badge: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15',
+    desc: 'Zero equipamento. Controle a descida (3s) para gerar tensão mecânica.',
+    plan: [
+      'Empurrar: Flexão de braço (padrão ou inclinada) — 4x10–15',
+      'Pernas: Agachamento livre + Ponte glútea — 4x15',
+      'Core/Puxar: Prancha abdominal (45s) + Superman isométrico (30s) — 3 rounds'
+    ]
+  },
+  lotada: {
+    title: 'Academia Lotada (Só Halteres)',
+    badge: 'text-cyan-300 border-cyan-400/40 bg-cyan-500/15',
+    desc: 'Resolva o treino inteiro em um único banco com um par de halteres.',
+    plan: [
+      'Supino reto/inclinado com halteres — 3x10',
+      'Remada serrote unilateral — 3x10 cada lado',
+      'Desenvolvimento + Elevação lateral — 3x12',
+      'Rosca martelo + Tríceps francês — 2x12'
+    ]
+  },
+  deload: {
+    title: 'Baixa Energia (Deload)',
+    badge: 'text-purple-300 border-purple-400/40 bg-purple-500/15',
+    desc: 'Dia cansado ou sono ruim: reduza carga para ~60% e pare 3 reps antes da falha.',
+    plan: [
+      'Mantenha os exercícios base da ficha, mas faça apenas 2 séries de cada',
+      'Descanso confortável (90–120s) e execução bem cadenciada',
+      'Finalize com 10 min de caminhada leve ou mobilidade'
+    ]
+  }
+};
+
+let activeWildcardMode = null;
+let wildcardMuscleFilter = 'Peito';
+
+function selectWildcardMode(modeKey) {
+  activeWildcardMode = activeWildcardMode === modeKey ? null : modeKey;
+  renderWildcardBar();
+}
+
+function setWildcardMuscle(muscle) {
+  wildcardMuscleFilter = muscle;
+  renderWildcardBar();
+}
+
+function injectWildcardCard() {
+  const sec = document.getElementById('tab-workout');
+  if (!sec || document.getElementById('wildcard-workout-card')) return;
+
+  const card = document.createElement('div');
+  card.id = 'wildcard-workout-card';
+  card.className = 'glass-panel hud-corners rounded-2xl p-5 space-y-4';
+  sec.prepend(card);
+}
+
+function renderWildcardBar() {
+  injectWildcardCard();
+  const card = document.getElementById('wildcard-workout-card');
+  if (!card) return;
+
+  const modeButtons = Object.entries(WILDCARD_MODES).map(([k, m]) => `
+    <button onclick="selectWildcardMode('${k}')" class="px-3 py-2 rounded-xl border text-xs font-semibold transition ${
+      activeWildcardMode === k ? m.badge + ' ring-1 ring-white/25' : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:border-cyan-500/35'
+    }">${m.title}</button>
+  `).join('');
+
+  const modeDetail = activeWildcardMode ? `
+    <div class="p-3.5 rounded-xl bg-[#030712]/65 border border-cyan-500/25 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-hud text-sm font-semibold text-white">${WILDCARD_MODES[activeWildcardMode].title}</span>
+        <button onclick="selectWildcardMode('${activeWildcardMode}')" class="text-[11px] text-slate-400 hover:text-white">Fechar</button>
+      </div>
+      <p class="text-xs text-slate-400">${WILDCARD_MODES[activeWildcardMode].desc}</p>
+      <ul class="space-y-1 text-xs text-cyan-100 list-disc pl-4">
+        ${WILDCARD_MODES[activeWildcardMode].plan.map(line => `<li>${line}</li>`).join('')}
+      </ul>
+    </div>
+  ` : '';
+
+  const muscleTabs = Object.keys(WILDCARD_DB).map(m => `
+    <button onclick="setWildcardMuscle('${m}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${
+      wildcardMuscleFilter === m ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-slate-800/70 border-slate-700 text-slate-300'
+    }">${m}</button>
+  `).join('');
+
+  const subList = (WILDCARD_DB[wildcardMuscleFilter] || []).map(item => `
+    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#030712]/50 border border-slate-800 text-xs">
+      <span class="text-slate-100 font-medium">${item.name}</span>
+      <span class="font-monoHud text-[10px] text-cyan-300 shrink-0">${item.eq} • alt: ${item.alt}</span>
+    </div>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h3 class="font-hud text-base font-semibold text-white">Treinos Coringas & Substituições</h3>
+        <p class="text-[11px] text-slate-400">Adapte o treino ao tempo, equipamento disponível ou cansaço sem quebrar a constância.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">${modeButtons}</div>
+    ${modeDetail}
+    <details class="group pt-1">
+      <summary class="cursor-pointer font-monoHud text-[11px] uppercase text-cyan-300/90 hover:text-cyan-200 select-none">
+        ⇄ Guia rápido de substituições por músculo
+      </summary>
+      <div class="mt-3 space-y-2.5">
+        <div class="flex flex-wrap gap-1.5">${muscleTabs}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${subList}</div>
+      </div>
+    </details>
+  `;
+}
+
+const _origRenderWorkoutWildcard = renderWorkout;
+renderWorkout = function() {
+  _origRenderWorkoutWildcard();
+  renderWildcardBar();
+};
