@@ -25,10 +25,10 @@
     planoCard.appendChild(wrap);
 
     document.getElementById("btn-apply-plano-ficha").onclick = function () {
-      var syncFns = ["syncPlanoParaFicha", "aplicarPlanoNaFicha", "applyPlanToSheet", "ptApplyToFicha", "ptSyncFicha"];
+      var syncFns = ["syncQuarterlyToFicha"];
       for (var i = 0; i < syncFns.length; i++) {
         if (typeof window[syncFns[i]] === "function") {
-          window[syncFns[i]]();
+          window[syncFns[i]](false);
           if (typeof showToast === "function") showToast("Plano trimestral incluído na ficha!");
           return;
         }
