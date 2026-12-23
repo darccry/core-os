@@ -86,18 +86,12 @@
 
   window.fhStartTimer = function (seconds) {
     stopTimer();
-    remaining = typeof seconds === 'number' ? seconds : (state.restSec || 60);
-    updateTimerUI();
-    timerId = setInterval(function () {
-      remaining--;
-      updateTimerUI();
-      if (remaining <= 0) {
-        stopTimer();
-        remaining = state.restSec || 60;
-        beep();
-        if (typeof showToast === 'function') showToast('Descanso finalizado!');
-      }
-    }, 1000);
+    var sec = typeof seconds === 'number' ? seconds : (state.restSec || 60);
+    if (typeof window.startTimer === 'function') {
+      window.startTimer({ seconds: sec, mode: 'rest', label: 'DESCANSO • FICHA HÍBRIDA', exId: null, setIdx: null });
+    } else if (typeof window.openQuickRestTimer === 'function') {
+      window.openQuickRestTimer();
+    }
   };
 
   window.fhResetTimer = function () {
@@ -269,7 +263,7 @@
           '<p class="text-[11px] text-slate-400">Por dia da semana + controle de series/carga + cronometro</p>' +
         '</div>' +
         '<div class="flex items-center gap-2 bg-[#030712]/70 border border-cyan-500/25 rounded-xl px-2.5 py-1.5">' +
-          '<span id="fh-timer-display" class="font-monoHud text-sm text-cyan-300 w-12">' + formatTime(remaining) + '</span>' +
+          '<span id="fh-timer-display" style="display:none;" class="font-monoHud text-sm text-cyan-300 w-12">' + formatTime(remaining) + '</span>' +
           '<div class="flex gap-1">' + restBtns + '</div>' +
           '<button type="button" onclick="fhStartTimer()" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-monoHud">Play</button>' +
           '<button type="button" onclick="fhResetTimer()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-monoHud">Zerar</button>' +
@@ -324,4 +318,5 @@
     setTimeout(mount, 220);
   });
 })();
+
 
