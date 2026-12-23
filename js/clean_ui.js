@@ -138,3 +138,24 @@
 })();
 
 
+
+
+// Remove selos/textos de status desnecessarios (SYNC LOCAL, backup ligado, etc.)
+(function cleanStatusBadges() {
+  var terms = ['sync local', 'backup ligado', 'salvo local', 'modo limpo ativo'];
+  function run() {
+    document.querySelectorAll('span, div, p, small, badge').forEach(function (el) {
+      if (el.children.length > 1) return;
+      var txt = (el.textContent || '').trim().toLowerCase();
+      if (!txt || txt.length > 40) return;
+      if (terms.some(function (t) { return txt.indexOf(t) !== -1; })) {
+        el.remove();
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', function () { setTimeout(run, 400); });
+  } else {
+    setTimeout(run, 400);
+  }
+})();
