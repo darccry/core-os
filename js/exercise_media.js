@@ -143,3 +143,52 @@
     '</div>';
   };
 })();
+
+// Sobrescreve o modal do treino.js para abrir direto com RepDB (start/peak)
+window.renderModalVisual = function (ex) {
+  if (typeof stopGhLoop === 'function') stopGhLoop();
+  var animBox = document.getElementById('modal-ex-anim');
+  var toggleBtn = document.getElementById('modal-toggle-view-btn');
+  if (!animBox || !ex) return;
+
+  var media = window.getExerciseMedia ? window.getExerciseMedia(ex.name, ex.muscle) : { mapped: false };
+  if (toggleBtn) toggleBtn.classList.add('hidden');
+
+  if (media.mapped && media.startUrl && media.peakUrl) {
+    var safeName = String(ex.name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var pose = 0;
+
+    animBox.innerHTML =
+      '<div class="w-full flex flex-col items-center gap-2">' +
+        '<div class="w-full max-w-[260px] h-44 rounded-xl overflow-hidden bg-white/95 border border-cyan-500/30 flex items-center justify-center p-2">' +
+          '<img id="repdb-modal-img" src="' + media.startUrl + '" alt="' + safeName + '" class="w-full h-full object-contain cursor-pointer" ' +
+            'onerror="if(typeof stopGhLoop===\'function\')stopGhLoop(); this.parentElement.innerHTML=\'<p class=\\\'text-xs text-slate-600 px-3 text-center\\\'>Imagem nao encontrada no RepDB para este exercicio.</p>\';" />' +
+        '</div>' +
+        '<div class="flex items-center gap-2 text-[10px] font-monoHud text-cyan-300">' +
+          '<span id="repdb-frame-label">Inicio</span>' +
+          '<button type="button" onclick="window.setRepDbModalFrame(\'' + media.startUrl + '\', \'Inicio\')" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">Inicio</button>' +
+          '<button type="button" onclick="window.setRepDbModalFrame(\'' + media.peakUrl + '\', \'Pico\')" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">Pico</button>' +
+        '</div>' +
+        '<span class="text-[9px] text-slate-500">Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener nofollow" class="underline hover:text-cyan-300">RepDB</a></span>' +
+      '</div>';
+
+    window.setRepDbModalFrame = function (url, label) {
+      var img = document.getElementById('repdb-modal-img');
+      var lbl = document.getElementById('repdb-frame-label');
+      if (img) img.src = url;
+      if (lbl) lbl.textContent = label;
+    };
+
+    window.ghLoopTimer = setInterval(function () {
+      pose = pose === 0 ? 1 : 0;
+      window.setRepDbModalFrame(pose === 0 ? media.startUrl : media.peakUrl, pose === 0 ? 'Inicio' : 'Pico');
+    }, 1100);
+    return;
+  }
+
+  animBox.innerHTML =
+    '<div class="w-full max-w-[260px] h-32 rounded-xl bg-[#030712] border border-amber-500/30 flex flex-col items-center justify-center gap-1 p-3 text-center">' +
+      '<span class="font-monoHud text-[10px] uppercase text-amber-300">Sem imagem mapeada</span>' +
+      '<span class="text-xs text-slate-300">' + String(ex.muscle || 'Musculo alvo') + '</span>' +
+    '</div>';
+};
