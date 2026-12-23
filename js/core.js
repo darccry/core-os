@@ -35,24 +35,110 @@ const STORAGE_KEY = 'painel_pessoal_v2_jarvis';
 
 const DEFAULT_STATE = {
   studies: [
-    { id: 's1', subject: 'Administrativo', topic: 'Atos Administrativos', minutes: 90 },
-    { id: 's2', subject: 'Constitucional', topic: 'Direitos Fundamentais', minutes: 120 },
-    { id: 's3', subject: 'Civil', topic: 'Contratos', minutes: 60 },
-    { id: 's4', subject: 'Penal', topic: 'Teoria do Crime', minutes: 105 },
-    { id: 's5', subject: 'Processo Civil', topic: 'Recursos', minutes: 75 }
+    { id: 's1', subject: 'Matemática', topic: 'Álgebra Linear', minutes: 60 },
+    { id: 's2', subject: 'Inglês', topic: 'Leitura e Vocabulário', minutes: 45 },
+    { id: 's3', subject: 'Programação', topic: 'Estruturas de Dados', minutes: 90 },
+    { id: 's4', subject: 'História', topic: 'História Contemporânea', minutes: 50 },
+    { id: 's5', subject: 'Física', topic: 'Mecânica Clássica', minutes: 70 }
   ],
   agenda: [
-    { id: 'a1', title: 'Revisar anotações da aula', time: '18:30', done: false },
-    { id: 'a2', title: 'Preparar marmitas da semana', time: '20:00', done: false }
+    {
+      id: 'a1',
+      type: 'event',
+      title: 'Reunião de planejamento semanal',
+      time: '10:00',
+      category: 'Pessoal',
+      repeat: 'once',
+      priority: 'high',
+      notes: 'Definir metas da semana',
+      date: getLocalISO(),
+      dayKey: 'seg',
+      checklist: [],
+      done: false,
+      externalId: null,
+      syncWithGoogle: false,
+      syncedAt: null,
+      createdAt: getLocalISO()
+    },
+    {
+      id: 'a2',
+      type: 'task',
+      title: 'Revisar anotações e exercícios',
+      time: '18:30',
+      category: 'Estudo',
+      repeat: 'weekdays',
+      priority: 'normal',
+      notes: 'Focar nos tópicos com mais dúvidas',
+      date: getLocalISO(),
+      dayKey: 'ter',
+      checklist: [],
+      done: false,
+      externalId: null,
+      syncWithGoogle: false,
+      syncedAt: null,
+      createdAt: getLocalISO()
+    },
+    {
+      id: 'a3',
+      type: 'checklist',
+      title: 'Checklist de organização',
+      time: '09:00',
+      category: 'Pessoal',
+      repeat: 'once',
+      priority: 'normal',
+      notes: 'Itens básicos da semana',
+      date: getLocalISO(),
+      dayKey: 'qua',
+      checklist: [
+        { id: 'ci_1', text: 'Organizar mesa e materiais', done: true },
+        { id: 'ci_2', text: 'Separar lista de compras', done: false },
+        { id: 'ci_3', text: 'Fazer backup dos arquivos', done: false }
+      ],
+      done: false,
+      externalId: null,
+      syncWithGoogle: false,
+      syncedAt: null,
+      createdAt: getLocalISO()
+    }
   ],
   diet: {
-    goal: 2400,
+    goal: 2200,
     meals: [
-      { id: 'm1', name: 'Crepioca com frango', kcal: 420, protein: 36, carbs: 32, fat: 14 },
-      { id: 'm2', name: 'Strogonoff de frango + arroz', kcal: 680, protein: 52, carbs: 70, fat: 18 }
+      { id: 'm1', name: 'Café da manhã equilibrado', kcal: 420, protein: 24, carbs: 48, fat: 14 },
+      { id: 'm2', name: 'Almoço completo', kcal: 680, protein: 42, carbs: 70, fat: 20 },
+      { id: 'm3', name: 'Lanche da tarde', kcal: 280, protein: 18, carbs: 32, fat: 8 }
     ]
   },
-  completedWorkouts: []
+  completedWorkouts: ['ex1', 'ex2'],
+  workoutSystem: {
+    schedule: { seg: 'A', ter: 'B', qua: 'C', qui: 'D', sex: 'E' },
+    missedDays: [],
+    doneDays: [],
+    readiness: 'ok',
+    muscleLastTrained: {},
+    weightMemory: {
+      ex1: { w: 40, r: 10, bestW: 40, updatedAt: getLocalISO(), sets: [{ w: 35, r: 12 }, { w: 40, r: 10 }, { w: 40, r: 10 }] },
+      ex3: { w: 35, r: 10, bestW: 35, updatedAt: getLocalISO(), sets: [{ w: 30, r: 12 }, { w: 35, r: 10 }, { w: 35, r: 10 }] }
+    },
+    logs: {},
+    sessionHistory: [
+      { date: '2026-12-01', split: 'A', readiness: 'ok', sets: 6, reps: 60, tonnage: 1800, isoSec: 0 },
+      { date: '2026-12-08', split: 'A', readiness: 'ok', sets: 6, reps: 62, tonnage: 1920, isoSec: 0 },
+      { date: '2026-12-15', split: 'A', readiness: 'ok', sets: 6, reps: 64, tonnage: 2040, isoSec: 0 }
+    ],
+    exerciseHistory: {
+      ex1: [
+        { date: '2026-12-01', maxW: 35, reps: 30, tonnage: 1050 },
+        { date: '2026-12-08', maxW: 37.5, reps: 30, tonnage: 1125 },
+        { date: '2026-12-15', maxW: 40, reps: 30, tonnage: 1200 }
+      ]
+    },
+    measurements: [
+      { id: 'bm_1', date: '2026-12-01', weight: '72.0', height: '175', chest: '96', waist: '82', arm: '33', thigh: '54' },
+      { id: 'bm_2', date: '2026-12-15', weight: '71.4', height: '175', chest: '96.5', waist: '81', arm: '33.5', thigh: '54.5' }
+    ],
+    undoStack: []
+  }
 };
 
 let appState = loadState();
@@ -282,3 +368,4 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => showToast(`Faz ${Math.floor(diffDays)} dias desde o último backup JSON.`), 2200);
   }
 });
+
