@@ -306,14 +306,14 @@
     var m = getQuarterMetrics();
 
     var splitsHtml = plan.splits.map(function (sp) {
-      var lis = sp.exs.map(function (ex) { return '<li>' + ex + '</li>'; }).join('');
+      var lis = sp.exs.map(function (ex) { return window.renderExerciseMediaRow ? window.renderExerciseMediaRow(ex, sp.focus) : ('<li>' + ex + '</li>'); }).join('');
       return '<div class="p-3 rounded-xl bg-[#030712]/50 border border-cyan-500/15 space-y-1.5">' +
         '<div class="flex items-center justify-between gap-2">' +
           '<span class="font-hud text-xs font-semibold text-white">' + sp.day + '</span>' +
           '<span class="font-monoHud text-[10px] text-cyan-300">' + setsTxt + '</span>' +
         '</div>' +
         '<p class="text-[11px] text-slate-400">' + sp.focus + '</p>' +
-        '<ul class="text-[11px] text-slate-200 space-y-0.5 list-disc pl-4">' + lis + '</ul>' +
+        '<div class="space-y-1.5">' + lis + '</div>' +
       '</div>';
     }).join('');
 
@@ -366,3 +366,4 @@
     }
   });
 })();
+
