@@ -1,0 +1,151 @@
+/* ===== CORE OS — Refinamento Visual (Clean HUD) ===== */
+:root {
+  --bg-surface: rgba(15, 23, 42, 0.58);
+  --bg-item: rgba(255, 255, 255, 0.03);
+  --bg-item-hover: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-focus: rgba(34, 211, 238, 0.55);
+  --accent: #22d3ee;
+}
+
+/* Reduz ruido das bordas neon e aumenta o respiro dos cards */
+.glass-panel {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(12px);
+}
+
+/* Suaviza inputs */
+.hud-input {
+  background: rgba(2, 6, 23, 0.58) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #f1f5f9 !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hud-input:focus {
+  outline: none;
+  border-color: var(--border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+/* Espacamento limpo na aba Treino & Corpo */
+#tab-workout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* Barra de sub-abas internas */
+#workout-subtabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+.wo-subtab-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.wo-subtab-btn:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.wo-subtab-btn.is-active {
+  color: #ecfeff;
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+/* Gaveta discreta de compartilhar / importar */
+#share-preset-details {
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.4);
+  overflow: hidden;
+}
+
+#share-preset-details > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+#share-preset-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+#share-preset-details > summary:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+#share-preset-details[open] > summary {
+  color: #67e8f9;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+#share-preset-details #share-preset-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.75rem 0.9rem !important;
+}
+
+/* Limpa as linhas de exercicio (menos caixas dentro de caixas) */
+#ficha-hibrida-card .space-y-1\.5 > div {
+  background: var(--bg-item) !important;
+  border-color: transparent !important;
+  transition: background 0.15s ease;
+}
+
+#ficha-hibrida-card .space-y-1\.5 > div:hover {
+  background: var(--bg-item-hover) !important;
+}
+
+/* Adapta miniaturas claras do RepDB ao fundo escuro */
+#ficha-hibrida-card img,
+#ptbr-search-detail img,
+#repdb-modal-img {
+  background: #e2e8f0 !important;
+  border-color: transparent !important;
+  filter: contrast(1.03);
+}
+
+/* Barra de rolagem mais fina dentro das listas */
+#ptbr-search-results::-webkit-scrollbar,
+#modal-ptbr-info::-webkit-scrollbar,
+#fh-suggest-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+#ptbr-search-results::-webkit-scrollbar-thumb,
+#modal-ptbr-info::-webkit-scrollbar-thumb,
+#fh-suggest-box::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+}
