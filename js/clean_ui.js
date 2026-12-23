@@ -39,7 +39,7 @@
         return;
       }
       if (typeof showToast === "function") showToast("Gere o plano primeiro ou conecte a função de sync.");
-      else alert("Conecte a função de sincronização do sync_plano_ficha.js.");
+      else if (typeof showToast === "function") showToast("Conecte a função de sincronização do sync_plano_ficha.js.");
     };
   }
 
@@ -105,3 +105,4 @@
     setTimeout(initCleanTreino, 350);
   }
 })();
+

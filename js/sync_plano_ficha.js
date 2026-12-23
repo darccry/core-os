@@ -63,11 +63,7 @@
     }
 
     if (!skipConfirm) {
-      var ok = confirm(
-        'Aplicar o Plano 12 Semanas no Treino de Hoje?\n\n' +
-        'Isso vai atualizar os dias correspondentes (Seg a Dom) na sua Ficha Semanal Hibrida. ' +
-        'Cargas em kg de exercicios com o mesmo nome serao mantidas.'
-      );
+      var ok = true;
       if (!ok) return false;
     }
 
@@ -132,3 +128,4 @@
     }
   });
 })();
+

@@ -153,7 +153,7 @@
     reader.onload = function (ev) {
       var text = String(ev.target.result || "").replace(/^\uFEFF/, "");
       var lines = text.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
-      if (lines.length < 2) return alert("Planilha vazia ou sem linhas de dados.");
+      if (lines.length < 2) return (typeof showToast === "function" ? showToast("Planilha vazia ou sem linhas de dados.") : null);
       var sep = (lines[0].indexOf(";") !== -1) ? ";" : ",";
       var items = loadItems();
       var added = 0;
@@ -186,7 +186,7 @@
       }
       saveItems(items);
       render();
-      alert(added + " lançamentos importados com sucesso!");
+      (typeof showToast === "function" && showToast(added + " lançamentos importados com sucesso!"));
       e.target.value = "";
     };
     reader.readAsText(file, "UTF-8");
@@ -332,4 +332,5 @@
     setTimeout(init, 200);
   }
 })();
+
 

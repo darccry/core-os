@@ -696,7 +696,9 @@ function renderWorkout() {
   const restoreBtn = document.getElementById('restore-day-btn');
   if (restoreBtn) restoreBtn.classList.toggle('hidden', !isSelectedMissed);
 
-  const undoBtn = document.getElementById('persistent-undo-btn');
+  const allUndoBtns = document.querySelectorAll('#persistent-undo-btn');
+  for (let i = 1; i < allUndoBtns.length; i++) allUndoBtns[i].remove();
+  const undoBtn = allUndoBtns[0] || null;
   if (undoBtn) {
     undoBtn.classList.toggle('hidden', !ws.undoStack.length);
     undoBtn.textContent = `↩ Desfazer (${ws.undoStack.length})`;
@@ -1623,3 +1625,4 @@ renderWorkout = function() {
   _origRenderWorkoutWildcard();
   renderWildcardBar();
 };
+
