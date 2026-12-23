@@ -14,5 +14,9 @@ Central pessoal em formato web/PWA para acompanhar rotina, estudos, agenda, diet
 - Persistência local via localStorage e backup em JSON
 - PWA (manifest.json, sw.js e icons/icon.svg)
 
+## Créditos e Bases de Dados
+- **[gugeldev/exercicios-bd-ptbr](https://github.com/gugeldev/exercicios-bd-ptbr)** — base de dados de exercícios em português (PT-BR).
+- **[RepDB](https://github.com/yuhonas/free-exercise-db)** (servido via jsDelivr) — imagens e ilustrações de execução dos exercícios.
+
 ## Como rodar localmente
 Abra a pasta no VS Code e clique em **Go Live** (Live Server) ou rode python -m http.server 5500.
