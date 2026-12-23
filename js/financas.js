@@ -5,7 +5,6 @@
   var STORAGE_KEY = "painel_financas_v1";
   var BUDGET_KEY = "painel_financas_orcamento_v1";
   var TAGS_KEY = "painel_financas_tags_v1";
-  var PRIVACY_KEY = "painel_financas_privacy_v1";
   var CATEGORIES = ["Essenciais", "Transporte", "Alimentação", "Estudos", "Saúde/Treino", "Lazer", "Investimentos", "Outros"];
   var CAT_COLORS = {
     "Essenciais": "#22d3ee",
@@ -71,22 +70,6 @@
       });
     }
   }
-    function isPrivate() {
-    return localStorage.getItem(PRIVACY_KEY) === "1";
-  }
-  function eyeSvg(hidden) {
-    if (hidden) {
-      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/></svg>';
-    }
-    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  }
-  function updatePrivacyBtn() {
-    var btn = document.getElementById("fin-privacy-btn");
-    if (!btn) return;
-    var priv = isPrivate();
-    btn.innerHTML = eyeSvg(priv) + ' <span>' + (priv ? 'Mostrar' : 'Ocultar') + '</span>';
-    btn.title = priv ? "Mostrar valores" : "Ocultar valores";
-  }
   function loadItems() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
     catch (e) { return []; }
@@ -141,7 +124,7 @@
       ".fin-table th { color: #94a3b8; font-weight: 600; font-size: 11px; text-transform: uppercase; }",
       ".fin-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(148,163,184,0.16); }",
       ".fin-del { background: transparent; border: none; color: #fb7185; cursor: pointer; font-weight: 700; }",
-      ".fin-chart-box { position: relative; height: 240px; width: 100%; }", ".fin-blur { filter: blur(6px); user-select: none; transition: filter 0.15s ease; }"
+      ".fin-chart-box { position: relative; height: 240px; width: 100%; }"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -155,7 +138,7 @@
       "<div class=\"fin-row\" style=\"justify-content:space-between;\">",
       "  <div><h2 style=\"margin:0;font-size:20px;\">Finanças Pessoais</h2><small style=\"color:#94a3b8;\">Controle mensal, importação de planilha (CSV) e gráficos</small></div>",
       "  <div class=\"fin-row\" style=\"margin:0;\">",
-      "    <button type=\"button\" id=\"fin-privacy-btn\" class=\"fin-btn fin-btn-sec\" style=\"display:inline-flex;align-items:center;gap:6px;\"></button><input type=\"month\" id=\"fin-month\" class=\"fin-input\" value=\"" + activeMonth + "\" />",
+      "    <input type=\"month\" id=\"fin-month\" class=\"fin-input\" value=\"" + activeMonth + "\" />",
       "    <label class=\"fin-btn fin-btn-sec\" style=\"cursor:pointer;\">Importar CSV<input type=\"file\" id=\"fin-csv-input\" accept=\".csv,.txt\" style=\"display:none;\"/></label>",
       "    <button class=\"fin-btn fin-btn-sec\" id=\"fin-export-csv\">Exportar CSV</button>",
       "  </div>",
@@ -212,15 +195,6 @@
     });
     document.getElementById("fin-csv-input").addEventListener("change", handleCSVImport);
     document.getElementById("fin-export-csv").addEventListener("click", handleCSVExport);
-    var privBtn = document.getElementById("fin-privacy-btn");
-    if (privBtn) {
-      privBtn.addEventListener("click", function () {
-        localStorage.setItem(PRIVACY_KEY, isPrivate() ? "0" : "1");
-        updatePrivacyBtn();
-        render();
-      });
-    }
-    updatePrivacyBtn();
     var addTagBtn = document.getElementById("fin-add-tag-btn");
     var newTagInput = document.getElementById("fin-new-tag");
     function handleAddTag() {
@@ -360,12 +334,12 @@
     var bal = totIn - totOut;
     var saveRate = totIn > 0 ? Math.round(((totIn - totOut) / totIn) * 100) : 0;
 
-    document.getElementById("fin-kpi-in").textContent = isPrivate() ? "R$ ••••••" : fmtBRL(totIn);
-    document.getElementById("fin-kpi-out").textContent = isPrivate() ? "R$ ••••••" : fmtBRL(totOut);
+    document.getElementById("fin-kpi-in").textContent = fmtBRL(totIn);
+    document.getElementById("fin-kpi-out").textContent = fmtBRL(totOut);
     var elBal = document.getElementById("fin-kpi-bal");
-    elBal.textContent = isPrivate() ? "R$ ••••••" : fmtBRL(bal);
+    elBal.textContent = fmtBRL(bal);
     elBal.className = "fin-kpi-val " + (bal >= 0 ? "fin-pos" : "fin-neg");
-    document.getElementById("fin-kpi-save").textContent = isPrivate() ? "••%" : (saveRate + "%");
+    document.getElementById("fin-kpi-save").textContent = saveRate + "%";
 
     var tbody = document.getElementById("fin-tbody");
     if (!filtered.length) {
@@ -374,7 +348,7 @@
       tbody.innerHTML = filtered.map(function (i) {
         var cls = i.tipo === "receita" ? "fin-pos" : "fin-neg";
         var sign = i.tipo === "receita" ? "+ " : "- ";
-        return "<tr><td>" + i.data + "</td><td>" + i.descricao + "</td><td><span class=\"fin-badge\">" + i.categoria + "</span></td><td>" + (i.tipo === "receita" ? "Entrada" : "Saída") + "</td><td class=\"" + cls + (isPrivate() ? " fin-blur" : "") + "\">" + (isPrivate() ? "R$ •••••" : (sign + fmtBRL(i.valor))) + "</td><td><button class=\"fin-del\" data-id=\"" + i.id + "\" title=\"Excluir\">✕</button></td></tr>";
+        return "<tr><td>" + i.data + "</td><td>" + i.descricao + "</td><td><span class=\"fin-badge\">" + i.categoria + "</span></td><td>" + (i.tipo === "receita" ? "Entrada" : "Saída") + "</td><td class=\"" + cls + "\">" + sign + fmtBRL(i.valor) + "</td><td><button class=\"fin-del\" data-id=\"" + i.id + "\" title=\"Excluir\">✕</button></td></tr>";
       }).join("");
       tbody.querySelectorAll(".fin-del").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -430,7 +404,6 @@
     setTimeout(init, 200);
   }
 })();
-
 
 
 
