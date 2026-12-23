@@ -31,7 +31,7 @@
 }
 
 /* Espacamento limpo na aba Treino & Corpo */
-#tab-workout {
+#tab-workout:not(.hidden) {
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
@@ -152,4 +152,7 @@
 
 /* Oculta o timer duplicado da Ficha Hibrida */
 #ficha-hibrida-card div:has(> #fh-timer-display) { display: none !important; }
+
+
+#tab-workout.hidden { display: none !important; }
 
