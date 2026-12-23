@@ -1,9 +1,8 @@
 /* =====================================================
-   Clean Treino — Simplificacao visual (3 modos)
+   Clean Treino — Corpo visivel no Hoje + Plano oculto
    ===================================================== */
 .clean-hidden-section { display: none !important; }
 
-/* Barra de sub-abas no topo de Treino & Corpo */
 #treino-clean-tabs {
   display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
   margin: 0 0 16px 0; padding: 6px; border-radius: 12px;
@@ -15,6 +14,12 @@
   transition: all 0.15s ease;
 }
 .treino-clean-tab-btn:hover { color: #e2e8f0; background: rgba(148,163,184,0.1); }
-.treino-clean-tab-btn.is-active {
-  color: #0f172a; background: #22d3ee;
+.treino-clean-tab-btn.is-active { color: #0f172a; background: #22d3ee; }
+
+/* Destaque sutil no botao do Plano 12 Semanas (oculto por padrao) */
+.btn-toggle-plano-12 {
+  margin-left: auto; padding: 6px 12px; border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25); background: transparent;
+  color: #94a3b8; font-size: 12px; cursor: pointer;
 }
+.btn-toggle-plano-12:hover { color: #e2e8f0; border-color: #22d3ee; }
