@@ -38,3 +38,4 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () { return caches.match(req); })
   );
 });
+

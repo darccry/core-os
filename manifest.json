@@ -1,9 +1,10 @@
 {
-  "name": "CORE OS",
-  "short_name": "CORE OS",
+  "name": "Painel",
+  "short_name": "Painel",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#030712",
   "theme_color": "#030712",
   "description": "Painel minimalista de treino e evolucao."
 }
+
