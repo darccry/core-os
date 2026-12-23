@@ -4,7 +4,6 @@
 (function () {
   var STORAGE_KEY = "painel_financas_v1";
   var BUDGET_KEY = "painel_financas_orcamento_v1";
-  var TAGS_KEY = "painel_financas_tags_v1";
   var CATEGORIES = ["Essenciais", "Transporte", "Alimentação", "Estudos", "Saúde/Treino", "Lazer", "Investimentos", "Outros"];
   var CAT_COLORS = {
     "Essenciais": "#22d3ee",
@@ -21,55 +20,6 @@
   var chartFlow = null;
   var activeMonth = new Date().toISOString().slice(0, 7);
 
-    function loadTags() {
-    try {
-      var saved = JSON.parse(localStorage.getItem(TAGS_KEY) || "null");
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) {}
-    return CATEGORIES.slice();
-  }
-  function saveTags(tags) {
-    localStorage.setItem(TAGS_KEY, JSON.stringify(tags));
-  }
-  function getTagColor(tag) {
-    if (CAT_COLORS[tag]) return CAT_COLORS[tag];
-    var palette = ["#22d3ee","#38bdf8","#a78bfa","#34d399","#fbbf24","#fb7185","#f97316","#10b981","#818cf8","#ec4899"];
-    var h = 0;
-    for (var i = 0; i < tag.length; i++) h = tag.charCodeAt(i) + ((h << 5) - h);
-    return palette[Math.abs(h) % palette.length];
-  }
-  function refreshTagsUI() {
-    var tags = loadTags();
-    var sel = document.getElementById("fin-cat");
-    if (sel) {
-      var prev = sel.value;
-      sel.innerHTML = tags.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join("");
-      if (tags.indexOf(prev) !== -1) sel.value = prev;
-    }
-    var list = document.getElementById("fin-tags-list");
-    if (list) {
-      list.innerHTML = tags.map(function (t) {
-        var col = getTagColor(t);
-        return '<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;background:rgba(30,41,59,0.9);border:1px solid ' + col + '66;color:#e2e8f0;">' +
-          '<span style="width:7px;height:7px;border-radius:50%;background:' + col + ';"></span>' + t +
-          '<button type="button" data-del-tag="' + t + '" title="Remover tag" style="background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:13px;line-height:1;padding:0;">×</button>' +
-          '</span>';
-      }).join("");
-      list.querySelectorAll("[data-del-tag]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var target = btn.getAttribute("data-del-tag");
-          var cur = loadTags();
-          if (cur.length <= 1) {
-            if (typeof showToast === "function") showToast("Mantenha pelo menos 1 tag.");
-            return;
-          }
-          saveTags(cur.filter(function (x) { return x !== target; }));
-          refreshTagsUI();
-          if (typeof showToast === "function") showToast('Tag "' + target + '" removida.');
-        });
-      });
-    }
-  }
   function loadItems() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
     catch (e) { return []; }
@@ -163,8 +113,7 @@
       "    <input type=\"text\" id=\"fin-val\" class=\"fin-input\" placeholder=\"Valor (ex: 120,50)\" required style=\"width:130px;\" />",
       "    <button type=\"submit\" class=\"fin-btn\">Adicionar</button>",
       "  </form>",
-      "  <div style=\"margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.14);\"><div class=\"fin-kpi-label\" style=\"margin-bottom:6px;\">Tags / Categorias</div><div id=\"fin-tags-list\" style=\"display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;\"></div><div class=\"fin-row\" style=\"margin:0;\"><input type=\"text\" id=\"fin-new-tag\" class=\"fin-input\" placeholder=\"Nova tag (ex: Assinaturas, Carro)\" style=\"width:220px;padding:6px 9px;font-size:12px;\" /><button type=\"button\" id=\"fin-add-tag-btn\" class=\"fin-btn fin-btn-sec\" style=\"padding:6px 12px;font-size:12px;\">+ Adicionar tag</button></div></div>
-  <small style=\"color:#64748b;display:block;margin-top:8px;\">Dica CSV: cabeçalho esperado <code>data;descricao;categoria;tipo;valor</code> (ou separado por vírgula). Valores como <code>150,00</code> são aceitos automaticamente.</small>",
+      "  <small style=\"color:#64748b;display:block;margin-top:8px;\">Dica CSV: cabeçalho esperado <code>data;descricao;categoria;tipo;valor</code> (ou separado por vírgula). Valores como <code>150,00</code> são aceitos automaticamente.</small>",
       "</div>",
       "<div class=\"fin-card\">",
       "  <div class=\"fin-kpi-label\">Lançamentos do Mês</div>",
@@ -195,27 +144,6 @@
     });
     document.getElementById("fin-csv-input").addEventListener("change", handleCSVImport);
     document.getElementById("fin-export-csv").addEventListener("click", handleCSVExport);
-    var addTagBtn = document.getElementById("fin-add-tag-btn");
-    var newTagInput = document.getElementById("fin-new-tag");
-    function handleAddTag() {
-      var val = (newTagInput && newTagInput.value || "").trim();
-      if (!val) return;
-      var cur = loadTags();
-      if (cur.some(function (t) { return t.toLowerCase() === val.toLowerCase(); })) {
-        if (typeof showToast === "function") showToast("Essa tag já existe.");
-        return;
-      }
-      cur.push(val);
-      saveTags(cur);
-      newTagInput.value = "";
-      refreshTagsUI();
-      var sel = document.getElementById("fin-cat");
-      if (sel) sel.value = val;
-      if (typeof showToast === "function") showToast('Tag "' + val + '" adicionada!');
-    }
-    if (addTagBtn) addTagBtn.addEventListener("click", handleAddTag);
-    if (newTagInput) newTagInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); handleAddTag(); } });
-    refreshTagsUI();
   }
 
   function handleCSVImport(e) {
@@ -285,7 +213,7 @@
       });
       var labelsCat = Object.keys(catTotals);
       var dataCat = labelsCat.map(function (k) { return catTotals[k]; });
-      var colorsCat = labelsCat.map(function (k) { return getTagColor(k); });
+      var colorsCat = labelsCat.map(function (k) { return CAT_COLORS[k] || "#64748b"; });
       var ctx1 = document.getElementById("fin-chart-cat");
       if (ctx1) {
         if (chartCat) chartCat.destroy();
@@ -404,6 +332,5 @@
     setTimeout(init, 200);
   }
 })();
-
 
 
