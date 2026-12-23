@@ -57,7 +57,7 @@
         '<h3 class="font-hud text-sm font-semibold text-amber-300">Plano Trimestral (12 Semanas) — Modo Isolado</h3>' +
         '<p class="text-xs text-slate-300 leading-relaxed">' +
           'Este gerador cria um <strong>planejamento de referencia para 12 semanas</strong> com base em restricoes e divisao de treino. ' +
-          '<strong>Atencao:</strong> ele <u>nao se vincula automaticamente</u> ao <strong>Treino de Hoje</strong> (nao substitui sua lista de segunda a domingo, nem altera suas cargas em kg ou o cronometro).' +
+          '<strong>Atencao:</strong> ele <u>nao altera automaticamente</u> o <strong>Treino de Hoje</strong> ao ser gerado — depois de conferir a divisao, voce escolhe se quer clicar em <strong>Aplicar no Treino de Hoje</strong> (com confirmacao e mantendo suas cargas em kg).' +
         '</p>' +
         '<p class="text-[11px] text-slate-400">Use esta ferramenta apenas se quiser consultar sugestoes de divisao para montar sua ficha manualmente.</p>' +
       '</div>' +
@@ -136,3 +136,4 @@
     setTimeout(injectSubtabs, 350);
   });
 })();
+
