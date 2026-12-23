@@ -21,6 +21,7 @@
   }
   function pause() { run = false; clearInterval(iv); iv = null; ui(); }
   function start(s) {
+    init();
     var b = document.getElementById("painel-timer-bar");
     if (b) b.style.display = "flex";
     tot = s || tot || 60; rem = tot; pause(); run = true; ui();
@@ -51,19 +52,28 @@
     });
   }
   window.PainelTimer = { start: start, pause: pause, open: function () { init(); document.getElementById("painel-timer-bar").style.display = "flex"; ui(); } };
+
+  // Intercepta cliques em botoes de timer/cronometro em qualquer sub-aba (incluindo Ficha Semanal Hibrida)
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b || b.closest("#painel-timer-bar")) return;
-    var t = (b.textContent || "").toLowerCase();
-    if (t.indexOf("cronometrar") !== -1) {
+    var t = (b.textContent || "").toLowerCase().trim();
+    var isTimerBtn =
+      t.indexOf("cronometrar") !== -1 ||
+      t.indexOf("cronometro") !== -1 ||
+      t.indexOf("cronômetro") !== -1 ||
+      t.indexOf("descanso") !== -1 ||
+      t === "timer" ||
+      t.indexOf("timer") !== -1 ||
+      /^⏱/.test(t);
+    if (isTimerBtn) {
       var m = t.match(/(\d+)\s*s/);
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
       start(m ? parseInt(m[1], 10) : 60);
-    } else if (t.trim() === "timer") {
-      e.preventDefault(); e.stopPropagation();
-      window.PainelTimer.open();
     }
   }, true);
+
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", init);
   else init();
 })();
