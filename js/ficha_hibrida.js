@@ -154,7 +154,7 @@
     if (!item) return;
     item.done = !item.done;
     saveData();
-    if (item.done) window.fhStartTimer(state.restSec || 60);
+    // Timer delegado ao timer principal do painel
     render();
   };
 
@@ -324,3 +324,4 @@
     setTimeout(mount, 220);
   });
 })();
+
