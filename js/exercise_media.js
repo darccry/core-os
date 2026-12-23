@@ -1,7 +1,7 @@
 // Midia de exercicios via RepDB (512px WebP flat)
 // Exercise data by RepDB (repdb.co)
 (function () {
-  var REPDB_CDN = 'https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/';
+  var REPDB_CDN = 'https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@240f80216db18050f19d9cd8402ca126476d2b96/images/flat/';
 
   var EXERCISE_MEDIA = {
     // Peito
@@ -233,3 +233,4 @@
       '</div>';
   };
 })();
+
